@@ -1,0 +1,277 @@
+{% extends 'base.html' %} {% load static %} {% block title %}Оформление заказа -
+Столовая{% endblock %} {% block content %}
+<div class="container mx-auto mt-8 px-4">
+  <h1 class="text-3xl font-bold mb-6 flex items-center">
+    <i class="fas fa-credit-card text-blue-600 mr-2"></i>
+    Оформление заказа
+  </h1>
+
+  <div class="flex flex-col lg:flex-row gap-6">
+    <!-- Left: Checkout form -->
+    <div class="lg:w-2/3 space-y-6">
+      <form id="checkout-form" class="space-y-6">
+        <!-- Customer info -->
+        <div class="bg-white rounded-lg shadow-md overflow-hidden">
+          <div class="bg-gray-100 px-4 py-3">
+            <h2 class="font-semibold text-lg">Контактная информация</h2>
+          </div>
+          <div class="p-4 grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label for="customerName" class="block font-medium mb-1"
+                >Имя *</label
+              >
+              <input
+                type="text"
+                id="customerName"
+                required
+                class="w-full border border-gray-300 rounded-lg px-3 py-2"
+              />
+            </div>
+            <div>
+              <label for="customerPhone" class="block font-medium mb-1"
+                >Телефон *</label
+              >
+              <input
+                type="tel"
+                id="customerPhone"
+                required
+                placeholder="+996 ___ ___ ___"
+                maxlength="16"
+                class="w-full border border-gray-300 rounded-lg px-3 py-2"
+              />
+            </div>
+          </div>
+        </div>
+
+        <!-- Pickup time -->
+        <div class="bg-white rounded-lg shadow-md overflow-hidden">
+          <div class="bg-gray-100 px-4 py-3">
+            <h2 class="font-semibold text-lg">Время самовывоза</h2>
+          </div>
+          <div class="p-4">
+            <label for="pickupTime" class="block font-medium mb-1"
+              >Выберите время *</label
+            >
+            <select
+              id="pickupTime"
+              required
+              class="w-full border border-gray-300 rounded-lg px-3 py-2"
+            >
+              <option value="">Выберите время</option>
+              {% for time in available_times %}
+              <option value="{{ time }}">{{ time }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+
+        <!-- Comments -->
+        <div class="bg-white rounded-lg shadow-md overflow-hidden">
+          <div class="bg-gray-100 px-4 py-3">
+            <h2 class="font-semibold text-lg">Комментарий к заказу</h2>
+          </div>
+          <div class="p-4">
+            <textarea
+              id="orderComment"
+              rows="3"
+              placeholder="Дополнительные пожелания..."
+              class="w-full border border-gray-300 rounded-lg px-3 py-2"
+            ></textarea>
+          </div>
+        </div>
+
+        <button
+          type="submit"
+          id="submitOrderBtn"
+          class="w-full bg-green-500 hover:bg-green-600 text-white font-semibold py-3 rounded-lg flex items-center justify-center"
+        >
+          <i class="fas fa-credit-card mr-2"></i> Оплатить и оформить заказ
+        </button>
+      </form>
+    </div>
+
+    <!-- Right: Order summary -->
+    <div class="lg:w-1/3 space-y-6">
+      <div class="bg-white rounded-lg shadow-md overflow-hidden">
+        <div class="bg-gray-100 px-4 py-3">
+          <h2 class="font-semibold text-lg">Ваш заказ</h2>
+        </div>
+        <div class="p-4 space-y-2" id="checkout-cart-items"></div>
+        <div class="p-4 border-t border-gray-200 space-y-2">
+          <div class="flex justify-between">
+            <span>Товары:</span>
+            <span id="checkout-items-count">0</span>
+          </div>
+          <div class="flex justify-between">
+            <span>Доставка:</span>
+            <span>Бесплатно</span>
+          </div>
+          <hr />
+          <div class="flex justify-between font-semibold">
+            <span>Итого к оплате:</span>
+            <span id="checkout-total">0 сом</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const phoneInput = document.getElementById("customerPhone");
+
+    if (!phoneInput) return;
+
+    phoneInput.addEventListener("input", () => {
+      let value = phoneInput.value.replace(/\D/g, "");
+
+      // всегда начинаем с 996
+      if (!value.startsWith("996")) {
+        value = "996";
+      }
+
+      value = value.slice(0, 12); // 996 + 9 цифр
+
+      let formatted = "+996";
+      if (value.length > 3) formatted += " " + value.slice(3, 6);
+      if (value.length > 6) formatted += " " + value.slice(6, 9);
+      if (value.length > 9) formatted += " " + value.slice(9, 12);
+
+      phoneInput.value = formatted;
+    });
+  });
+  /* =========================
+   CART STORAGE
+========================= */
+  const CART_KEY = "cafeteria_cart";
+
+  function getCart() {
+    return JSON.parse(localStorage.getItem(CART_KEY) || "[]");
+  }
+
+  function setCart(cart) {
+    localStorage.setItem(CART_KEY, JSON.stringify(cart));
+  }
+
+  /* =========================
+   DOM READY
+========================= */
+  document.addEventListener("DOMContentLoaded", () => {
+    updateCheckoutCartDisplay();
+
+    const checkoutForm = document.getElementById("checkout-form");
+    if (checkoutForm) {
+      checkoutForm.addEventListener("submit", handleCheckoutSubmit);
+    }
+  });
+
+  /* =========================
+   RENDER CHECKOUT CART
+========================= */
+  function updateCheckoutCartDisplay() {
+    const cartItemsContainer = document.getElementById("checkout-cart-items");
+    const cartTotalElement = document.getElementById("checkout-total");
+    const cartItemsCountElement = document.getElementById(
+      "checkout-items-count"
+    );
+
+    if (!cartItemsContainer) return;
+
+    const cart = getCart();
+
+    if (cart.length === 0) {
+      cartItemsContainer.innerHTML =
+        "<p class='text-gray-500'>Корзина пуста</p>";
+      if (cartTotalElement) cartTotalElement.textContent = "0 сом";
+      if (cartItemsCountElement) cartItemsCountElement.textContent = "0";
+      return;
+    }
+
+    let total = 0;
+    let itemsCount = 0;
+
+    cartItemsContainer.innerHTML = cart
+      .map((item) => {
+        const price = Number(item.price);
+        const quantity = Number(item.quantity);
+        const itemTotal = price * quantity;
+
+        total += itemTotal;
+        itemsCount += quantity;
+
+        return `
+            <div class="flex justify-between py-2 border-b border-gray-200">
+                <div>
+                    <p class="font-medium">${item.title}</p>
+                    <p class="text-sm text-gray-500">${price} сом × ${quantity}</p>
+                </div>
+                <div class="font-semibold">${itemTotal.toFixed(2)} сом</div>
+            </div>
+        `;
+      })
+      .join("");
+
+    if (cartTotalElement) {
+      cartTotalElement.textContent = total.toFixed(2) + " сом";
+    }
+
+    if (cartItemsCountElement) {
+      cartItemsCountElement.textContent = itemsCount;
+    }
+  }
+
+  /* =========================
+   SUBMIT ORDER
+========================= */
+  function handleCheckoutSubmit(event) {
+    event.preventDefault();
+
+    const cart = getCart();
+    if (cart.length === 0) {
+      alert("Корзина пуста");
+      return;
+    }
+
+    const customerName = document.getElementById("customerName")?.value.trim();
+    const customerPhone = document
+      .getElementById("customerPhone")
+      ?.value.trim();
+    const pickupTime = document.getElementById("pickupTime")?.value;
+    const comment = document.getElementById("orderComment")?.value.trim();
+
+    if (!customerName || !customerPhone) {
+      alert("Введите имя и телефон");
+      return;
+    }
+
+    if (!pickupTime) {
+      alert("Выберите время самовывоза");
+      return;
+    }
+
+    const orders = JSON.parse(localStorage.getItem("orders") || "[]");
+
+    const newOrder = {
+      id: Date.now(),
+      customer_name: customerName,
+      customer_phone: customerPhone,
+      pickup_time: pickupTime,
+      items: cart,
+      comment: comment,
+      status: "Новый",
+      created_at: new Date().toISOString(),
+    };
+
+    orders.push(newOrder);
+    localStorage.setItem("orders", JSON.stringify(orders));
+
+    setCart([]);
+    updateCheckoutCartDisplay();
+
+    alert("Заказ успешно оформлен!");
+    window.location.href = "/orders/";
+  }
+</script>
+
+{% endblock %}

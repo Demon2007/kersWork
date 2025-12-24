@@ -1,0 +1,7 @@
+# Placeholder image
+# This file represents a placeholder image for menu items
+# In a real project, this would be an actual image file (JPG, PNG, etc.)
+# For now, we'll use external URLs for food images
+
+# Default placeholder for missing images
+DEFAULT_PLACEHOLDER = "/static/images/placeholder.jpg"

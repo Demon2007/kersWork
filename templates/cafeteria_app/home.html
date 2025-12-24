@@ -1,0 +1,238 @@
+{% extends 'base.html' %} {% load static %} {% block title %}Главная - Столовая
+Университета{% endblock %} {% block content %}
+
+<!-- Hero Section -->
+<section
+  class="bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-gray-100 py-16"
+>
+  <div
+    class="container mx-auto px-4 flex flex-col lg:flex-row items-center gap-8"
+  >
+    <div class="lg:w-1/2 space-y-6">
+      <h1 class="text-4xl lg:text-5xl font-bold">Вкусная еда для студентов</h1>
+      <p class="text-lg lg:text-xl text-gray-700 dark:text-gray-300">
+        Заказывайте блюда заранее и забирайте в удобное время. Свежие
+        ингредиенты, быстрое приготовление, доступные цены.
+      </p>
+      <div class="flex flex-wrap gap-4">
+        <a
+          href="/menu/"
+          class="bg-gray-200 dark:bg-gray-700 text-gray-900 dark:text-gray-100 px-6 py-3 rounded-lg font-semibold inline-flex items-center hover:bg-gray-300 dark:hover:bg-gray-600 transition"
+        >
+          <i class="fas fa-utensils mr-2"></i> Посмотреть меню
+        </a>
+        <a
+          href="#about"
+          class="border border-gray-400 dark:border-gray-600 px-6 py-3 rounded-lg font-semibold inline-flex items-center hover:bg-gray-200 dark:hover:bg-gray-700 transition"
+        >
+          <i class="fas fa-info-circle mr-2"></i> О нас
+        </a>
+      </div>
+    </div>
+    <div class="lg:w-1/2">
+      <img
+        src="/static/images/hero-image.jpg"
+        alt="Столовая"
+        class="rounded-lg shadow-lg w-full"
+      />
+    </div>
+  </div>
+</section>
+
+<!-- Categories Section -->
+<section class="py-16">
+  <div class="container mx-auto px-4">
+    <div class="text-center mb-12">
+      <h2 class="text-3xl font-bold mb-2 dark:text-gray-100">Категории меню</h2>
+      <p class="text-gray-500 dark:text-gray-400">
+        Выберите то, что вам нравится
+      </p>
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+      {% for category in categories %}
+      <div
+        class="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6 text-center flex flex-col items-center transform transition hover:scale-105 duration-300"
+      >
+        <div class="text-4xl mb-4">
+          {% if category.name == 'Блюда' %}
+          <i class="fas fa-drumstick-bite"></i>
+          {% elif category.name == 'Салаты' %}
+          <i class="fas fa-utensils"></i>
+          {% elif category.name == 'Напитки' %}
+          <i class="fas fa-coffee"></i>
+          {% else %}
+          <i class="fas fa-utensils"></i>
+          {% endif %}
+        </div>
+        <h5 class="text-xl font-semibold mb-4 dark:text-gray-100">
+          {{ category.name }}
+        </h5>
+        <a
+          href="/menu/?category={{ category.id }}"
+          class="bg-gray-200 dark:bg-gray-700 text-gray-900 dark:text-gray-100 px-4 py-2 rounded-lg hover:bg-gray-300 dark:hover:bg-gray-600 transition"
+          >Посмотреть</a
+        >
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Featured Items Section -->
+{% if featured_items %}
+<section class="py-16 bg-gray-50 dark:bg-gray-900">
+  <div class="container mx-auto px-4">
+    <div class="text-center mb-12">
+      <h2 class="text-3xl font-bold mb-2 dark:text-gray-100">
+        Популярные блюда
+      </h2>
+      <p class="text-gray-500 dark:text-gray-400">
+        Самые любимые блюда наших посетителей
+      </p>
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+      {% for item in featured_items %}
+      <div
+        class="bg-white dark:bg-gray-800 rounded-lg shadow-md overflow-hidden flex flex-col h-full transform transition hover:scale-105 duration-300"
+      >
+        <img
+          src="{{ item.image }}"
+          alt="{{ item.title }}"
+          class="w-full h-48 object-cover"
+        />
+        <div class="p-4 flex flex-col flex-grow">
+          <h5 class="text-xl font-semibold mb-2 dark:text-gray-100">
+            {{ item.title }}
+          </h5>
+          <p class="text-gray-500 dark:text-gray-400 flex-grow">
+            {{ item.description|truncatewords:15 }}
+          </p>
+          <div class="mt-4 flex justify-between items-center">
+            <span class="font-semibold text-lg dark:text-gray-100"
+              >{{ item.price }} сом</span
+            >
+            <button
+              class="bg-gray-200 dark:bg-gray-700 text-gray-900 dark:text-gray-100 px-3 py-1 rounded-lg hover:bg-gray-300 dark:hover:bg-gray-600 transition add-to-cart-btn"
+              data-item-id="{{ item.id }}"
+              data-item-title="{{ item.title }}"
+              data-item-price="{{item.price}}"
+              data-item-image="{{ item.image }}"
+            >
+              <i class="fas fa-plus mr-1"></i> Добавить
+            </button>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    <div class="text-center mt-12">
+      <a
+        href="/menu/"
+        class="border border-gray-400 dark:border-gray-600 text-gray-900 dark:text-gray-100 px-6 py-3 rounded-lg inline-flex items-center hover:bg-gray-200 dark:hover:bg-gray-700 transition"
+      >
+        <i class="fas fa-book-open mr-2"></i> Полное меню
+      </a>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- About Section -->
+<section id="about" class="py-16">
+  <div
+    class="container mx-auto px-4 flex flex-col lg:flex-row items-center gap-12"
+  >
+    <div class="lg:w-1/2 space-y-6">
+      <h2 class="text-3xl font-bold dark:text-gray-100">О нашей столовой</h2>
+      <p class="text-lg text-gray-700 dark:text-gray-300">
+        Мы предоставляем студентам и сотрудникам университета качественное
+        питание по доступным ценам.
+      </p>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+        <div class="flex items-center gap-4">
+          <i class="fas fa-clock text-gray-900 dark:text-gray-100 text-3xl"></i>
+          <div>
+            <h6 class="font-semibold dark:text-gray-100">Быстро</h6>
+            <small class="text-gray-500 dark:text-gray-400">15-30 минут</small>
+          </div>
+        </div>
+        <div class="flex items-center gap-4">
+          <i class="fas fa-leaf text-green-600 text-3xl"></i>
+          <div>
+            <h6 class="font-semibold dark:text-gray-100">Свежие продукты</h6>
+            <small class="text-gray-500 dark:text-gray-400">Каждый день</small>
+          </div>
+        </div>
+        <div class="flex items-center gap-4">
+          <i class="fas fa-coins text-yellow-500 text-3xl"></i>
+          <div>
+            <h6 class="font-semibold dark:text-gray-100">Доступные цены</h6>
+            <small class="text-gray-500 dark:text-gray-400"
+              >Для студентов</small
+            >
+          </div>
+        </div>
+        <div class="flex items-center gap-4">
+          <i class="fas fa-mobile-alt text-teal-500 text-3xl"></i>
+          <div>
+            <h6 class="font-semibold dark:text-gray-100">Онлайн заказ</h6>
+            <small class="text-gray-500 dark:text-gray-400"
+              >Круглосуточно</small
+            >
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="lg:w-1/2">
+      <img
+        src="/static/images/about-image.jpg"
+        alt="О столовой"
+        class="rounded-lg shadow-lg w-full"
+      />
+    </div>
+  </div>
+</section>
+
+<!-- How it works Section -->
+<section class="py-16 bg-gray-50 dark:bg-gray-900">
+  <div class="container mx-auto px-4 text-center">
+    <h2 class="text-3xl font-bold mb-2 dark:text-gray-100">Как это работает</h2>
+    <p class="text-gray-500 dark:text-gray-400 mb-12">
+      Заказать еду очень просто
+    </p>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+      {% for step in "1234"|make_list %}
+      <div class="flex flex-col items-center text-center gap-4">
+        <div
+          class="bg-gray-200 dark:bg-gray-700 text-gray-900 dark:text-gray-100 rounded-full w-16 h-16 flex items-center justify-center text-lg font-bold"
+        >
+          {{ step }}
+        </div>
+        {% if step == "1" %}
+        <h5 class="font-semibold dark:text-gray-100">Выберите блюда</h5>
+        <p class="text-gray-500 dark:text-gray-400">
+          Просмотрите наше меню и добавьте понравившиеся блюда в корзину
+        </p>
+        {% endif %} {% if step == "2" %}
+        <h5 class="font-semibold dark:text-gray-100">Оформите заказ</h5>
+        <p class="text-gray-500 dark:text-gray-400">
+          Заполните контактную информацию и выберите время самовывоза
+        </p>
+        {% endif %} {% if step == "3" %}
+        <h5 class="font-semibold dark:text-gray-100">Оплатите</h5>
+        <p class="text-gray-500 dark:text-gray-400">
+          Быстрая и безопасная оплата картой или наличными при получении
+        </p>
+        {% endif %} {% if step == "4" %}
+        <h5 class="font-semibold dark:text-gray-100">Заберите заказ</h5>
+        <p class="text-gray-500 dark:text-gray-400">
+          Получите уведомление о готовности и заберите еду в столовой
+        </p>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{% endblock %}

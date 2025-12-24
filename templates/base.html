@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="ru" class="">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{% block title %}Столовая Университета{% endblock %}</title>
+
+    <!-- Tailwind -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        darkMode: "class",
+      };
+    </script>
+
+    <!-- Icons -->
+    <link
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+      rel="stylesheet"
+    />
+
+    <link href="/static/css/style.css" rel="stylesheet" />
+  </head>
+
+  <body
+    class="min-h-screen transition-colors duration-500 bg-gray-50 text-gray-800 dark:bg-gray-900 dark:text-gray-200"
+  >
+    <!-- Theme toggle button -->
+    <div
+      id="themeSwitcher"
+      class="fixed top-4 right-6 flex items-center bg-gray-200 dark:bg-gray-800 rounded-full p-1 shadow z-50 transition"
+    >
+      <button id="lightBtn" class="theme-btn active">☀️</button>
+
+      <button id="darkBtn" class="theme-btn">🌙</button>
+    </div>
+
+    <!-- NAVBAR -->
+    <div class="layout">
+      <nav
+        class="bg-gray-100 dark:bg-gray-800 text-gray-800 dark:text-gray-200 shadow transition-colors duration-500"
+      >
+        <div
+          class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between"
+        >
+          <a
+            href="{% url 'home' %}"
+            class="flex items-center gap-2 font-semibold text-lg hover:scale-105 transition-transform"
+          >
+            <i class="fas fa-utensils"></i>
+            Столовая Университета
+          </a>
+
+          <div class="flex items-center gap-6">
+            <a
+              href="{% url 'home' %}"
+              class="hover:text-gray-500 dark:hover:text-gray-300 transition-colors"
+              >Главная</a
+            >
+            <a
+              href="{% url 'menu' %}"
+              class="hover:text-gray-500 dark:hover:text-gray-300 transition-colors"
+              >Меню</a
+            >
+
+            {% if user.is_authenticated %}
+            <a
+              href="{% url 'orders' %}"
+              class="hover:text-gray-500 dark:hover:text-gray-300 transition-colors"
+              >Мои заказы</a
+            >
+            {% endif %}
+
+            <!-- Корзина -->
+            <a
+              href="{% url 'cart' %}"
+              class="relative hover:text-gray-500 dark:hover:text-gray-300 transition-colors"
+            >
+              <i class="fas fa-shopping-cart"></i>
+              <span
+                id="cart-count"
+                class="hidden absolute -top-2 -right-3 bg-red-600 text-white text-xs px-2 py-0.5 rounded-full"
+                >0</span
+              >
+            </a>
+
+            {% if user.is_authenticated %}
+            <div class="relative group">
+              <button
+                class="flex items-center gap-1 hover:text-gray-500 dark:hover:text-gray-300 transition-colors"
+              >
+                {{ user.username }} <i class="fa fa-chevron-down text-sm"></i>
+              </button>
+
+              <div
+                class="absolute hidden group-hover:flex flex-col bg-white dark:bg-gray-700 text-gray-800 dark:text-gray-200 shadow-md rounded p-2 right-0 w-40 z-50"
+              >
+                <a
+                  href="{% url 'orders' %}"
+                  class="p-2 hover:bg-gray-100 dark:hover:bg-gray-600 rounded transition-colors"
+                  >Мои заказы</a
+                >
+                <button
+                  onclick="logout()"
+                  class="p-2 text-left hover:bg-gray-100 dark:hover:bg-gray-600 rounded transition-colors"
+                >
+                  Выйти
+                </button>
+              </div>
+            </div>
+            {% else %}
+            <button
+              class="hover:text-gray-500 dark:hover:text-gray-300 transition-colors"
+              data-bs-toggle="modal"
+              data-bs-target="#authModal"
+            >
+              Войти
+            </button>
+            {% endif %}
+          </div>
+        </div>
+      </nav>
+
+      <!-- MAIN -->
+      <main
+        class="min-h-screen max-w-6xl mx-auto px-4 py-6 transition-colors duration-500 bg-cover bg-center flex-1"
+        style="background-image: url('/static/images/bg-pattern.jpg')"
+      >
+        {% block content %}{% endblock %}
+      </main>
+
+      <!-- FOOTER -->
+      <footer
+        class="bg-gray-100 dark:bg-gray-800 text-gray-800 dark:text-gray-200 py-6 mt-10 transition-colors duration-500"
+      >
+        <div class="dd max-w-6xl mx-auto px-4 grid md:grid-cols-2 gap-6">
+          <div>
+            <h5 class="font-semibold text-lg flex items-center gap-2">
+              <i class="fas fa-utensils"></i> Столовая Университета
+            </h5>
+            <p class="text-gray-500 dark:text-gray-400 mt-2">
+              Вкусная и полезная еда для студентов и сотрудников
+            </p>
+          </div>
+          <div class="md:text-right text-gray-500 dark:text-gray-400">
+            © 2024 Столовая Университета
+          </div>
+        </div>
+      </footer>
+    </div>
+
+    <script src="/static/js/main.js"></script>
+    <script>
+      const html = document.documentElement;
+      const lightBtn = document.getElementById("lightBtn");
+      const darkBtn = document.getElementById("darkBtn");
+
+      function setTheme(theme) {
+        if (theme === "dark") {
+          html.classList.add("dark");
+          darkBtn.classList.add("active");
+          lightBtn.classList.remove("active");
+          localStorage.setItem("theme", "dark");
+        } else {
+          html.classList.remove("dark");
+          lightBtn.classList.add("active");
+          darkBtn.classList.remove("active");
+          localStorage.setItem("theme", "light");
+        }
+      }
+
+      // загрузка темы
+      const savedTheme = localStorage.getItem("theme") || "light";
+      setTheme(savedTheme);
+
+      // клики
+      lightBtn.addEventListener("click", () => setTheme("light"));
+      darkBtn.addEventListener("click", () => setTheme("dark"));
+    </script>
+
+    {% block scripts %}{% endblock %}
+  </body>
+</html>

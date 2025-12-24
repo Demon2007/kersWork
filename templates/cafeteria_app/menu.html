@@ -1,0 +1,132 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Меню - Столовая Университета{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8">
+
+    <div class="lg:flex lg:gap-8">
+        <!-- Sidebar -->
+        <div class="lg:w-1/4 mb-8 lg:mb-0 space-y-6">
+            <div class="bg-white dark:bg-gray-800 rounded-lg shadow p-6 transition-colors duration-300">
+                <h5 class="font-semibold mb-4 flex items-center gap-2"><i class="fas fa-filter"></i> Фильтры</h5>
+
+                <h6 class="font-medium mb-2">Категории</h6>
+                <div class="flex flex-wrap gap-2 mb-4">
+                    <a href="/menu/" class="px-3 py-1 rounded border text-sm {% if not current_category %}bg-gray-700 text-white dark:bg-gray-300 dark:text-gray-800{% else %}border-gray-300 dark:border-gray-600{% endif %} transition-colors duration-300">
+                        Все категории
+                    </a>
+                    {% for category in categories %}
+                    <a href="/menu/?category={{ category.id }}" 
+                       class="px-3 py-1 rounded border text-sm {% if current_category|stringformat:"s" == category.id|stringformat:"s" %}bg-gray-700 text-white dark:bg-gray-300 dark:text-gray-800{% else %}border-gray-300 dark:border-gray-600{% endif %} transition-colors duration-300">
+                        {{ category.name }}
+                    </a>
+                    {% endfor %}
+                </div>
+
+                <hr class="my-4 border-gray-300 dark:border-gray-600">
+
+                <h6 class="font-medium mb-2">Поиск</h6>
+                <input type="text" 
+                       class="w-full border rounded px-3 py-2 text-sm dark:bg-gray-700 dark:text-white dark:border-gray-600 transition-colors duration-300"
+                       id="searchInput"
+                       placeholder="Поиск по названию..."
+                       value="{{ search_query }}">
+            </div>
+        </div>
+
+        <!-- Main content -->
+        <div class="lg:w-3/4 space-y-6">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4">
+                <h2 class="text-2xl font-bold">Меню</h2>
+                <span class="text-gray-500 dark:text-gray-400 text-sm mt-2 sm:mt-0">
+                    {% if current_category %}
+                        {% for category in categories %}
+                            {% if category.id|stringformat:"s" == current_category|stringformat:"s" %}
+                                {{ category.name }}
+                            {% endif %}
+                        {% endfor %}
+                    {% else %}
+                        Все категории
+                    {% endif %}
+                    {% if search_query %} • Результаты поиска: "{{ search_query }}"{% endif %}
+                </span>
+            </div>
+
+            {% if page_obj.object_list %}
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6" id="menu-items">
+                {% for item in page_obj.object_list %}
+                <div class="bg-white dark:bg-gray-800 rounded-lg shadow flex flex-col h-full overflow-hidden transform transition duration-500 hover:scale-105 opacity-0 animate-fade-in">
+                    <img src="{{ item.image }}" 
+                         alt="{{ item.title }}" 
+                         class="w-full h-48 object-cover"
+                         onerror="this.src='/static/images/placeholder.jpg'">
+                    <div class="p-4 flex flex-col flex-grow">
+                        <h5 class="font-semibold mb-2 text-gray-900 dark:text-gray-100">{{ item.title }}</h5>
+                        <p class="text-gray-500 dark:text-gray-300 text-sm flex-grow">{{ item.description|truncatewords:20 }}</p>
+                        <div class="mt-4 flex justify-between items-center">
+                            <span class="font-semibold text-gray-900 dark:text-gray-100">{{ item.price }} сом</span>
+                            <button class="bg-gray-700 dark:bg-gray-300 text-white dark:text-gray-900 px-3 py-1 rounded text-sm hover:bg-gray-600 dark:hover:bg-gray-400 transition-colors duration-300 add-to-cart-btn"
+                                    data-item-id="{{ item.id }}"
+                                    data-item-title="{{ item.title }}"
+                                    data-item-price="{{ item.price }}"
+                                    data-item-image="{{ item.image }}">
+                                <i class="fas fa-plus mr-1"></i> Добавить
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <!-- No items found -->
+            <div class="text-center py-20 text-gray-600 dark:text-gray-300">
+                <i class="fas fa-search fa-3x mb-3"></i>
+                <h4 class="font-semibold mb-2">Ничего не найдено</h4>
+                <p class="mb-4">
+                    {% if search_query %}
+                        По запросу "{{ search_query }}" ничего не найдено
+                    {% else %}
+                        В выбранной категории пока нет доступных блюд
+                    {% endif %}
+                </p>
+                <a href="/menu/" class="bg-gray-700 dark:bg-gray-300 text-white dark:text-gray-900 px-4 py-2 rounded hover:bg-gray-600 dark:hover:bg-gray-400 transition inline-flex items-center justify-center">
+                    <i class="fas fa-arrow-left mr-2"></i> Вернуться к меню
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const urlParams = new URLSearchParams(window.location.search);
+    const searchQuery = urlParams.get('search');
+    if (searchQuery) {
+        document.getElementById('searchInput').value = searchQuery;
+    }
+
+    // Анимация появления карточек
+    const items = document.querySelectorAll('.animate-fade-in');
+    items.forEach((el, i) => {
+        setTimeout(() => el.classList.remove('opacity-0'), i * 100);
+    });
+});
+</script>
+
+<style>
+@keyframes fade-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-fade-in {
+  animation: fade-in 0.5s forwards;
+}
+</style>
+{% endblock %}
